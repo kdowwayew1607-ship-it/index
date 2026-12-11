@@ -1,436 +1,1086 @@
 <!DOCTYPE html>
 <html lang="tk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MY STORY // KAKAJAN</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Şahsyýet Synagy — Psihologik Analiz</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --primary: #3b82f6;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+    }
 
-    <!-- Bootstrap 5 CSS -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="css/bootstrap-icons.min.css">
-    <!-- Google Hacker Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            --cyber-green: #00ff66;
-            --cyber-dim: rgba(0, 255, 102, 0.15);
-            --cyber-glow: 0 0 15px rgba(0, 255, 102, 0.6);
-            --bg-black: #050807;
-            --card-bg: rgba(10, 20, 15, 0.75);
-            --border-green: rgba(0, 255, 102, 0.3);
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-        body {
-            background-color: var(--bg-black);
-            color: #a3e6c2;
-            font-family: 'Fira Code', monospace;
-            overflow-x: hidden;
-            position: relative;
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 20% 20%, #1e293b 0%, #090d16 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
 
-        /* Matrix Canvas Background */
-        #matrixCanvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: -1;
-            opacity: 0.25;
-            pointer-events: none;
-        }
+    /* Screen Shake Animation */
+    @keyframes screenShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      10% { transform: translate(-15px, -10px) rotate(-2.5deg); }
+      20% { transform: translate(15px, 9px) rotate(2.5deg); }
+      30% { transform: translate(-16px, 7px) rotate(-2deg); }
+      40% { transform: translate(16px, -9px) rotate(2deg); }
+      50% { transform: translate(-12px, 12px) rotate(-2.5deg); }
+      60% { transform: translate(12px, -7px) rotate(2deg); }
+      70% { transform: translate(-10px, -12px) rotate(-1.5deg); }
+      80% { transform: translate(10px, 10px) rotate(2deg); }
+      90% { transform: translate(-6px, 4px) rotate(0deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
 
-        /* Scanline Overlay Effect */
-        .scanline-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.3));
-            background-size: 100% 4px;
-            z-index: 999;
-            pointer-events: none;
-            opacity: 0.6;
-        }
+    .shake {
+      animation: screenShake 0.75s cubic-bezier(0.36, 0.07, 0.19, 0.97) 4;
+    }
 
-        /* Hacker Glass Card */
-        .cyber-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-green);
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
-            border-radius: 4px;
-            backdrop-filter: blur(10px);
-            position: relative;
-            transition: all 0.3s ease;
-        }
+    /* Strobe Flashing Background */
+    @keyframes strobeFlash {
+      0%, 100% { background: #090d16; }
+      20% { background: #dc2626; }
+      40% { background: #f59e0b; }
+      60% { background: #7c3aed; }
+      80% { background: #db2777; }
+    }
 
-        .cyber-card:hover {
-            border-color: var(--cyber-green);
-            box-shadow: var(--cyber-glow);
-            transform: translateY(-3px);
-        }
+    body.prank-flash {
+      animation: strobeFlash 0.42s ease-in-out 7;
+    }
 
-        .cyber-card::before {
-            content: '$root@system:~';
-            position: absolute;
-            top: -10px;
-            left: 15px;
-            background: var(--bg-black);
-            padding: 0 8px;
-            font-size: 0.75rem;
-            color: var(--cyber-green);
-            border: 1px solid var(--border-green);
-        }
+    /* Floating Confetti / Emojis */
+    @keyframes floatUp {
+      0% {
+        transform: translateY(105vh) scale(0.6) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-15vh) scale(1.65) rotate(360deg);
+        opacity: 0;
+      }
+    }
 
-        /* Terminal Text Styling */
-        .neon-text {
-            color: var(--cyber-green);
-            text-shadow: var(--cyber-glow);
-            font-family: 'Share Tech Mono', monospace;
-        }
+    .floating-emoji {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 2.3rem;
+      animation: floatUp linear forwards;
+    }
 
-        .hero-title {
-            font-size: clamp(2rem, 5vw, 3.8rem);
-            font-weight: 700;
-        }
+    /* Main Card */
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), 0 0 30px rgba(79, 70, 229, 0.15);
+      position: relative;
+      z-index: 10;
+    }
 
-        /* Custom Cyber Buttons */
-        .btn-cyber {
-            background: transparent;
-            color: var(--cyber-green);
-            border: 1px solid var(--cyber-green);
-            font-family: 'Share Tech Mono', monospace;
-            padding: 10px 24px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            position: relative;
-            transition: all 0.3s ease;
-        }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
 
-        .btn-cyber:hover {
-            background: var(--cyber-green);
-            color: #000;
-            box-shadow: var(--cyber-glow);
-            font-weight: bold;
-        }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      margin-right: 6px;
+      box-shadow: 0 0 8px var(--accent);
+    }
 
-        /* Avatar Section */
-        .avatar-hacker {
-            width: 200px;
-            height: 200px;
-            object-fit: cover;
-            border: 2px solid var(--cyber-green);
-            box-shadow: var(--cyber-glow);
-            filter: grayscale(80%) sepia(100%) hue-rotate(90deg) saturate(300%);
-        }
+    .badge {
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+    }
 
-        /* Glitch Effect Badge */
-        .glitch-badge {
-            background: var(--cyber-dim);
-            border: 1px dashed var(--cyber-green);
-            color: var(--cyber-green);
-            padding: 4px 12px;
-            font-size: 0.85rem;
-        }
+    .screen {
+      display: none;
+    }
 
-        /* Inputs */
-        .cyber-input {
-            background: rgba(0, 0, 0, 0.7) !important;
-            border: 1px solid var(--border-green) !important;
-            color: var(--cyber-green) !important;
-            font-family: 'Fira Code', monospace !important;
-        }
+    .screen.active {
+      display: block;
+    }
 
-        .cyber-input:focus {
-            border-color: var(--cyber-green) !important;
-            box-shadow: var(--cyber-glow) !important;
-        }
+    /* Start Screen */
+    .hero-icon {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.35);
+    }
 
-        .nav-link {
-            color: #a3e6c2 !important;
-            font-family: 'Share Tech Mono', monospace;
-            text-transform: uppercase;
-        }
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
 
-        .nav-link:hover, .nav-link.active {
-            color: var(--cyber-green) !important;
-            text-shadow: var(--cyber-glow);
-        }
-    </style>
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 0.85rem;
+      color: #d1d5db;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .info-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .check {
+      color: var(--accent);
+      font-weight: 900;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Quiz Screen */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #1f2937;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, #6366f1, #3b82f6, #06b6d4);
+      transition: width 0.3s ease;
+    }
+
+    .q-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .q-title {
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 20px;
+      min-height: 64px;
+    }
+
+    .answers-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Spacer slot preserves card height and keeps #btn-roast rock-solid when #btn-praise reparents to body */
+    .praise-slot {
+      width: 100%;
+      min-height: 62px;
+      border-radius: 14px;
+      border: 1px dashed rgba(51, 65, 85, 0.45);
+      background: rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ans-btn {
+      padding: 15px 16px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      text-align: center;
+      line-height: 1.35;
+      width: 100%;
+    }
+
+    /* Praising/Good Button: 9-zone full-viewport dodge, zero swapping */
+    #btn-praise {
+      position: relative;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.38);
+      z-index: 9999;
+      width: 100%;
+      transition: left 0.16s cubic-bezier(0.22, 1, 0.36, 1), top 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s ease;
+      will-change: left, top;
+    }
+
+    #btn-praise.dodging {
+      position: fixed;
+      z-index: 9999;
+      margin: 0;
+      box-shadow: 0 14px 32px rgba(16, 185, 129, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+
+    /* Roasting/Bad Button: 100% STATIC, NEVER MOVES */
+    #btn-roast {
+      position: relative;
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      z-index: 20;
+    }
+
+    #btn-roast:hover, #btn-roast:active {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .hint-text {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 16px;
+      min-height: 20px;
+      font-style: italic;
+    }
+
+    /* Loading Screen */
+    .loader-wrap {
+      text-align: center;
+      padding: 36px 10px;
+    }
+
+    .spinner {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 20px;
+      border: 5px solid #1f2937;
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Result Screen */
+    .result-wrap {
+      text-align: center;
+    }
+
+    @keyframes maniacBounce {
+      0%, 100% { transform: scale(1) rotate(-3deg); }
+      25% { transform: scale(1.07) rotate(3deg); }
+      50% { transform: scale(0.97) rotate(-3deg); }
+      75% { transform: scale(1.06) rotate(2deg); }
+    }
+
+    .prank-photo-frame {
+      width: 215px;
+      height: 235px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      border: 4px solid #fbbf24;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.8);
+      overflow: hidden;
+      background: #0f172a;
+      position: relative;
+      cursor: pointer;
+      animation: maniacBounce 0.38s ease-in-out infinite;
+    }
+
+    .prank-photo-frame img,
+    .prank-photo-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-fallback-badge {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fde047;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .result-headline {
+      font-size: 1.52rem;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #fbbf24;
+      text-shadow: 0 2px 14px rgba(239, 68, 68, 0.75);
+      margin-bottom: 6px;
+    }
+
+    .result-subline {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #f87171;
+      margin-bottom: 14px;
+    }
+
+    .answers-summary {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 13px 14px;
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .summary-header {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #f87171;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-item {
+      font-size: 0.82rem;
+      padding: 6px 0;
+      border-bottom: 1px solid #1e293b;
+      color: #e2e8f0;
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .summary-q {
+      color: #94a3b8;
+      font-size: 0.74rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .summary-a {
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    .action-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-laugh-again {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid #fbbf24;
+      border-radius: 14px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde047;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-laugh-again:active {
+      transform: scale(0.97);
+    }
+
+    .btn-restart {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ef4444, #f59e0b);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(239, 68, 68, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-restart:active {
+      transform: scale(0.96);
+    }
+  </style>
 </head>
 <body>
 
-    <!-- CRT Scanline Screen Effect -->
-    <div class="scanline-overlay"></div>
+  <!-- Uploaded MP3 Laugh Track -->
+  <audio id="laugh-audio" src="foto/gulki.mp3" loop preload="auto"></audio>
 
-    <!-- Matrix Rain Canvas -->
-    <canvas id="matrixCanvas"></canvas>
+  <!-- Hidden file picker in case user wants to load local photo manually if preview blocks local file paths -->
+  <input type="file" id="manual-photo-input" accept="image/*" style="display:none;" />
 
-    <!-- Navigation Bar -->
-    <div class="container fixed-top pt-3 z-3">
-        <nav class="navbar navbar-expand-lg cyber-card px-3">
-            <a class="navbar-brand neon-text fw-bold" href="#">
-                <i class="bi bi-terminal-fill me-2"></i>[ KAKAJAN.EXE ]
-            </a>
-            <button class="navbar-toggler text-white border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
-                <i class="bi bi-list neon-text fs-2"></i>
-            </button>
-            <div class="collapse navbar-collapse" id="navContent">
-                <ul class="navbar-nav ms-auto gap-3">
-                    <li class="nav-item"><a class="nav-link active" href="#hero">> ./about</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#skills">> ./skills</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#projects">> ./projects</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#contact">> ./contact</a></li>
-                </ul>
-            </div>
-        </nav>
+  <main class="card" id="main-card">
+    <!-- Top Header Bar -->
+    <div class="top-bar">
+      <div><span class="status-dot"></span>PSIHOLOGIK ANALIZ • 2026</div>
+      <span class="badge" id="step-indicator">TAÝÝAR</span>
     </div>
 
-    <!-- Hero Section -->
-    <section id="hero" class="min-vh-100 d-flex align-items-center pt-5">
-        <div class="container pt-5">
-            <div class="row align-items-center g-5">
-                <div class="col-lg-7">
-                    
-                    <div class="mb-3">
-                        <span class="glitch-badge">
-                            <i class="bi bi-broadcast me-1"></i> STATUS: SYSTEM_ONLINE
-                        </span>
-                    </div>
+    <!-- 1. START SCREEN -->
+    <section class="screen active" id="screen-start">
+      <div class="hero-icon" style="background: linear-gradient(135deg, #6366f1, #2563eb);">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/>
+          <path d="M9 21h6"/>
+        </svg>
+      </div>
 
-                    <h1 class="hero-title neon-text mb-3">
-                        &lt;DEV_OVERRIDE&gt;<br>
-                        CODE &amp; DESIGN
-                    </h1>
-                    
-                    <p class="fs-5 mb-4 text-light-50">
-                        Salam, men <strong class="neon-text">KAKAJAN</strong>. Sanly dünýäde web/site amala aşyrmak we ulgamlary optimize etmek boýunça hünärmen. MS Office (Word, Excel, PowerPoint) boýunça amaly çözgütler.
-                    </p>
+      <h1>TOPARYŇ ÖZÜNI ALYP BARYŞY BARADA SORAG JOGAP</h1>
+      <p class="subtitle">
+        Bar-ýogy 5 sany gysga soraga dogruçyl jogap beriň. Ýörite algoritm siziň häsiýetiňizi we topardaky hakyky ornuňyzy 100% takyklyk bilen kesgitlär.
+      </p>
 
-                    <div class="d-flex flex-wrap gap-3 mb-4">
-                        <a href="#contact" class="btn btn-cyber">
-                            <i class="bi bi-terminal me-2"></i> [ HABARLAŞYŇ ]
-                        </a>
-                        <a href="#projects" class="btn btn-cyber">
-                            [ TASLAMALAR ]
-                        </a>
-                    </div>
+      <div class="info-box">
+        <div class="info-item"><span class="check">✓</span> 5 sany ýönekeý sorag</div>
+        <div class="info-item"><span class="check">✓</span> Psihologik häsiýetnama</div>
+        <div class="info-item"><span class="check">✓</span> Netije şol bada çykýar</div>
+      </div>
 
-                    <!-- Tech Stack Pills -->
-                    <div class="d-flex flex-wrap gap-2 pt-2">
-                        <span class="glitch-badge">Laravel_11</span>
-                        <span class="glitch-badge">Bootstrap_5</span>
-                        <span class="glitch-badge">HTML_CSS</span>
-                        <span class="glitch-badge">C++</span>
-                        <span class="glitch-badge">JavaScript</span>
-                        <span class="glitch-badge">MS_Office</span>
-                    </div>
-
-                </div>
-
-                <!-- Right Side: Terminal Player & Profile -->
-                <div class="col-lg-5 text-center">
-                    <div class="cyber-card p-4">
-                        
-                        <img src="foto/TEMA.jpg" alt="Profile" class="avatar-hacker rounded-circle mb-3">
-
-                        <!-- Audio Cyber Widget -->
-                        <div class="border border-success p-3 text-start bg-black">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="neon-text small"><i class="bi bi-disc me-1"></i> AUDIO_STREAM</span>
-                                <span class="badge bg-success text-black" id="statusAudio">STOPPED</span>
-                            </div>
-                            
-                            <p class="small text-truncate mb-2" id="songTitle">NESIHAT MIX - DALI DADE & KA-RE</p>
-
-                            <button class="btn btn-cyber btn-sm w-100" id="playBtn" onclick="toggleAudio()">
-                                <i class="bi bi-play-fill me-1"></i> [ EXECUTE_AUDIO ]
-                            </button>
-
-                            <audio id="bgAudio" loop src="foto/Nesihat.mp3"></audio>
-                        </div>
-
-                        <!-- Clock Widget -->
-                        <div class="mt-3 d-flex justify-content-between text-start small">
-                            <div>LOCATION: <span class="neon-text">ASHGABAT_TM</span></div>
-                            <div>TIME: <span class="neon-text" id="liveClock">00:00:00</span></div>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-        </div>
+      <button type="button" class="btn-primary" id="btn-start">Synagy Başlat →</button>
     </section>
 
-    <!-- Skills Section -->
-    <section id="skills" class="py-5">
-        <div class="container">
-            <h2 class="neon-text mb-4">&gt; EXECUTE_SKILLS.SH</h2>
+    <!-- 2. QUIZ SCREEN -->
+    <section class="screen" id="screen-quiz">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
 
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="cyber-card p-4">
-                        <h4 class="neon-text mb-3"># Web_Dev</h4>
-                        <p class="small mb-0">Frontend we backend platformalary taýýarlamak. Tiz, ygtybarly we durnukly kodlaşdyrma.</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="cyber-card p-4">
-                        <h4 class="neon-text mb-3"># UI_Cyber_Design</h4>
-                        <p class="small mb-0">Minimalist, garaňky temaly interfeýsler we döwrebap sanly çözgütler.</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="cyber-card p-4">
-                        <h4 class="neon-text mb-3"># Optimization</h4>
-                        <p class="small mb-0">Gözleg ulgamlary üçin optimizirlenen tiz işleýän Web-Ulgamlar.</p>
-                    </div>
-                </div>
-            </div>
+      <div class="q-label" id="q-label">1-nji Sorag</div>
+      <h2 class="q-title" id="q-title">Sorag ýüklenýär...</h2>
+
+      <div class="answers-stack answers">
+        <!-- Slot for Praising/Good button (which teleports across 9 viewport zones on touch/hover) -->
+        <div class="praise-slot" id="praise-slot">
+          <button type="button" class="ans-btn" id="btn-praise">Öwýän jogap</button>
         </div>
+
+        <!-- Static Roasting/Bad button (NEVER moves or swaps) -->
+        <button type="button" class="ans-btn" id="btn-roast">Ýamanlaýan jogap</button>
+      </div>
+
+      <p class="hint-text" id="hint-text">Özüňize laýyk jogaby saýlaň...</p>
     </section>
 
-    <!-- Projects Section -->
-    <section id="projects" class="py-5">
-        <div class="container">
-            <h2 class="neon-text mb-4">&gt; ALL_PLATFORMS</h2>
-
-            <div class="row g-4 justify-content-center align-items-center">
-                <div class="col-md-2">
-                    <div class="  rounded-circle border-5 py-5 cyber-card mb-3 text-center">
-                        <i class=" bi-tiktok display-3"> </i>
-                    </div>
-                    <a href="#" class="neon-text text-decoration-none h4">@db_1607</a>
-                        <p class="small">TIK TOK PLATFORMASY.</p>
-                </div>
-                <div class="col-md-2 " style="margin-left: 250px; margin-right: 250px;">
-                    <div class="  rounded-circle border-5 py-5 cyber-card mb-3 text-center">
-                        <i class=" bi-instagram display-3"> </i>
-                    </div>
-                    <a href="#" class="neon-text text-decoration-none h4">@kdowwayew_1607</a>
-                        <p class="small">INSTAGRAM PLATFORMASY.</p>
-                </div>
-                <div class="col-md-2">
-                    <div class="  rounded-circle border-5 py-5 cyber-card mb-3 text-center">
-                        <i class=" bi-telegram display-3"> </i>
-                    </div>
-                    <a href="#" class="neon-text text-decoration-none h4">@kdowwayew_1607</a>
-                        <p class="small">TELEGRAM PLATFORMASY.</p>
-                </div>
-            </div>
-        </div>
+    <!-- 3. LOADING SCREEN -->
+    <section class="screen" id="screen-loading">
+      <div class="loader-wrap">
+        <div class="spinner"></div>
+        <h2 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 8px;">Analiz edilýär...</h2>
+        <p style="color: #9ca3af; font-size: 0.9rem;" id="loading-sub">Jogaplaryňyz seljerilýär, garaşyň...</p>
+      </div>
     </section>
 
-    <!-- Contact Form Section -->
-    <section id="contact" class="py-5">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-lg-8">
-                    <div class="cyber-card p-4">
-                        <h3 class="neon-text mb-4">&gt; SEND_ENCRYPTED_MESSAGE</h3>
-
-                        <form id="contactForm">
-                            <div class="mb-3">
-                                <label class="small mb-1">NAME_ID</label>
-                                <input type="text" class="form-control cyber-input" required placeholder="User">
-                            </div>
-                            <div class="mb-3">
-                                <label class="small mb-1">EMAIL_ADDRESS</label>
-                                <input type="email" class="form-control cyber-input" required placeholder="user@domain.com">
-                            </div>
-                            <div class="mb-3">
-                                <label class="small mb-1">PAYLOAD_MESSAGE</label>
-                                <textarea class="form-control cyber-input" rows="4" required placeholder="Message..."></textarea>
-                            </div>
-                            <button type="submit" class="btn btn-cyber w-100">[ TRANSMIT_DATA ]</button>
-                        </form>
-
-                        <div id="contactToast" class="mt-3 text-center neon-text d-none">
-                            [ SUCCESS ]: Message transmitted successfully.
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- 4. PRANK RESULT SCREEN -->
+    <section class="screen" id="screen-result">
+      <div class="result-wrap">
+        <!-- Photo Container: tries 1000070677.jpg first, falls back to built-in funny caricature SVG + tap-to-pick -->
+        <div class="prank-photo-frame" id="photo-frame" title="Surat saýlamak üçin basyň">
+          <img id="prank-img" src="foto/hanowa.jpg" alt="Netije" />
+          <div id="caricature-fallback" style="display:none; width:100%; height:100%;">
+            
+            <span class="photo-fallback-badge">📸 Surat ýüklemek üçin bas</span>
+          </div>
         </div>
+
+        <h2 class="result-headline">
+          ASYLAM BILÝÄDIM SENDEN DEREK ÝOKDYGYNY! 😂
+        </h2>
+        <p class="result-subline">
+          5 soragyň 5-isinde-de özüňi boýun aldyň! Kursdaşlaryňa ugrat-da olary hem barlap gör! 🤡💀
+        </p>
+
+        <div class="answers-summary">
+          <div class="summary-header">📋 Öz saýlan hakykatlaryň:</div>
+          <div id="summary-list"></div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-laugh-again" id="btn-laugh-again">
+            🔊 Sesi aç / Ýene gül 😂
+          </button>
+          <button type="button" class="btn-restart" id="btn-restart">
+            🔄 Täzeden Oýna
+          </button>
+        </div>
+      </div>
     </section>
+  </main>
 
-    <!-- Footer -->
-    <footer class="py-4 border-top border-success text-center small">
-        <div class="container">
-            <span class="neon-text">&copy; 2026 KAKAJAN.EXE // ALL_RIGHTS_RESERVED</span>
-        </div>
-    </footer>
+  <script>
+    (function () {
+      // ==========================================
+      // 1. AUDIO SYSTEM (UPLOADED MP3 + LOUD CACKLE FALLBACK)
+      // ==========================================
+      var laughAudio = document.getElementById('laugh-audio');
+      var mp3Failed = false;
+      var audioCtx = null;
+      var synthInterval = null;
 
-    <!-- JS Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+      if (laughAudio) {
+        laughAudio.addEventListener('error', function () {
+          mp3Failed = true;
+        });
+      }
 
-    <script>
-        // Matrix Rain Animation Canvas
-        const canvas = document.getElementById('matrixCanvas');
-        const ctx = canvas.getContext('2d');
-
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()*&^%";
-        const fontSize = 16;
-        const columns = canvas.width / fontSize;
-        const rainDrops = Array.from({ length: columns }).fill(1);
-
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(5, 8, 7, 0.05)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#00ff66';
-            ctx.font = fontSize + 'px monospace';
-
-            for (let i = 0; i < rainDrops.length; i++) {
-                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
-                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
-
-                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-                    rainDrops[i] = 0;
-                }
-                rainDrops[i]++;
+      function initAudioCtx() {
+        try {
+          if (!audioCtx) {
+            var AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) {
+              audioCtx = new AudioContext();
             }
-        }
-        setInterval(drawMatrix, 30);
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (e) {}
+      }
 
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+      // Unlock MP3 + WebAudio on the very first tap
+      function unlockAllAudio() {
+        initAudioCtx();
+        if (laughAudio && !mp3Failed) {
+          try {
+            laughAudio.muted = true;
+            var p = laughAudio.play();
+            if (p && typeof p.then === 'function') {
+              p.then(function () {
+                laughAudio.pause();
+                laughAudio.currentTime = 0;
+                laughAudio.muted = false;
+              }).catch(function () {
+                mp3Failed = true;
+              });
+            }
+          } catch (e) {
+            mp3Failed = true;
+          }
+        }
+      }
+
+      // Loud screaming/cackling laugh synthesizer fallback if MP3 isn't available in preview
+      function playOneCackleBurst() {
+        try {
+          initAudioCtx();
+          if (!audioCtx) return;
+          var now = audioCtx.currentTime;
+          var notes = [
+            { t: 0.00, f1: 640, f2: 860, d: 0.14 },
+            { t: 0.17, f1: 600, f2: 820, d: 0.14 },
+            { t: 0.34, f1: 560, f2: 780, d: 0.14 },
+            { t: 0.51, f1: 520, f2: 740, d: 0.15 },
+            { t: 0.69, f1: 480, f2: 700, d: 0.16 },
+            { t: 0.89, f1: 660, f2: 910, d: 0.15 },
+            { t: 1.07, f1: 590, f2: 810, d: 0.15 },
+            { t: 1.25, f1: 500, f2: 690, d: 0.22 }
+          ];
+
+          for (var i = 0; i < notes.length; i++) {
+            var n = notes[i];
+            var start = now + n.t;
+            var osc1 = audioCtx.createOscillator();
+            var osc2 = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc2.type = 'square';
+
+            osc1.frequency.setValueAtTime(n.f1, start);
+            osc1.frequency.exponentialRampToValueAtTime(n.f2, start + n.d * 0.45);
+            osc1.frequency.exponentialRampToValueAtTime(n.f1 * 0.72, start + n.d);
+
+            osc2.frequency.setValueAtTime(n.f1 * 1.48, start);
+            osc2.frequency.exponentialRampToValueAtTime(n.f2 * 1.48, start + n.d * 0.45);
+            osc2.frequency.exponentialRampToValueAtTime(n.f1 * 1.05, start + n.d);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.32, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + n.d);
+
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc1.start(start);
+            osc2.start(start);
+            osc1.stop(start + n.d + 0.02);
+            osc2.stop(start + n.d + 0.02);
+          }
+        } catch (e) {}
+      }
+
+      function startLaughAudio() {
+        stopLaughAudio();
+        if (laughAudio && !mp3Failed) {
+          try {
+            laughAudio.muted = false;
+            laughAudio.volume = 1.0;
+            laughAudio.currentTime = 0;
+            var playPromise = laughAudio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(function () {
+                mp3Failed = true;
+                playOneCackleBurst();
+                synthInterval = setInterval(playOneCackleBurst, 1750);
+              });
+            }
+            return;
+          } catch (e) {
+            mp3Failed = true;
+          }
+        }
+        playOneCackleBurst();
+        synthInterval = setInterval(playOneCackleBurst, 1750);
+      }
+
+      function stopLaughAudio() {
+        if (synthInterval) {
+          clearInterval(synthInterval);
+          synthInterval = null;
+        }
+        if (laughAudio) {
+          try {
+            laughAudio.pause();
+            laughAudio.currentTime = 0;
+          } catch (e) {}
+        }
+      }
+
+      function playDodgeBeep() {
+        try {
+          initAudioCtx();
+          if (!audioCtx) return;
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(840, now + 0.11);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.13);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } catch (e) {}
+      }
+
+      // ==========================================
+      // 3. QUESTIONS DATA (5 QUESTIONS)
+      // ==========================================
+      var questions = [
+        {
+          label: "1-nji Sorag",
+          question: "1. Toparyň  arasynda siziň esasy ornuňyz näme?",
+          praise: "Meniň akylly maslahatlarym bolmasa, topar dargardy 🧠",
+          roast: "Topary diňe göte goýýan 🤡"
+        },
+        {
+          label: "2-nji Sorag",
+          question: "2. Depderleriňi nähili doldurýaň?",
+          praise: "Özüm wagtynda ýazýan 👨‍🎓👩‍🎓",
+          roast: "Gulagymy sallap diňe ýazdyrýan 💩"
+        },
+        {
+          label: "3-nji Sorag",
+          question: "3. Özüňiziň iň güýçli tarapyňyz haýsy?",
+          praise: "Kursdaşlaryma arka çykýan 💎",
+          roast: "Adam satýan 😈"
+        },
+        {
+          label: "4-nji Sorag",
+          question: "4. Otyrlyşyga normanly gidip bolýarmy baýramçylyklarda?",
+          praise: "Howwa 7/24 🔥",
+          roast: "Söz berýän gitjegime, tä şo güne ýetýänçäm 🦝"
+        },
+        {
+          label: "5-nji Sorag",
+          question: "5. Okuwa näme maksat bilen gelýän?",
+          praise: "Okamana 🎓",
+          roast: "Öýden kowýalar 🍑"
+        }
+      ];
+
+      var hints = [
+        "Oý, eliň taýyp gitdimi? 😄",
+        "Ýalňyş düwmä basjak bolýaň öýdýän...",
+        "Hakykatdan gaçyp bolmaz! 👀",
+        "Oňuşmadyňaý 😂",
+        "Aşaka basyp gör.!"
+      ];
+
+      // ==========================================
+      // 4. STATE & DOM REFERENCES
+      // ==========================================
+      var currentIdx = 0;
+      var pickedAnswers = [];
+      var lastZoneIndex = -1;
+
+      var mainCard = document.getElementById('main-card');
+      var stepIndicator = document.getElementById('step-indicator');
+
+      var screenStart = document.getElementById('screen-start');
+      var screenQuiz = document.getElementById('screen-quiz');
+      var screenLoading = document.getElementById('screen-loading');
+      var screenResult = document.getElementById('screen-result');
+
+      var progressFill = document.getElementById('progress-fill');
+      var qLabel = document.getElementById('q-label');
+      var qTitle = document.getElementById('q-title');
+      var praiseSlot = document.getElementById('praise-slot');
+      var btnPraise = document.getElementById('btn-praise');
+      var btnRoast = document.getElementById('btn-roast');
+      var hintText = document.getElementById('hint-text');
+      var loadingSub = document.getElementById('loading-sub');
+      var summaryList = document.getElementById('summary-list');
+
+      function showScreen(target) {
+        screenStart.classList.remove('active');
+        screenQuiz.classList.remove('active');
+        screenLoading.classList.remove('active');
+        screenResult.classList.remove('active');
+        target.classList.add('active');
+      }
+
+      // Return praising button cleanly to its initial slot inside the card
+      function resetPraiseButton() {
+        lastZoneIndex = -1;
+        btnPraise.classList.remove('dodging');
+        btnPraise.style.position = '';
+        btnPraise.style.left = '';
+        btnPraise.style.top = '';
+        btnPraise.style.width = '';
+        btnPraise.style.transform = '';
+        if (btnPraise.parentElement !== praiseSlot) {
+          praiseSlot.appendChild(btnPraise);
+        }
+      }
+
+      function renderQuestion(idx) {
+        var q = questions[idx];
+        stepIndicator.textContent = (idx + 1) + " / " + questions.length;
+        progressFill.style.width = (((idx + 1) / questions.length) * 100) + "%";
+        qLabel.textContent = q.label;
+        qTitle.textContent = q.question;
+        btnPraise.textContent = q.praise;
+        btnRoast.textContent = q.roast;
+        hintText.textContent = "Özüňize laýyk jogaby saýlaň...";
+        resetPraiseButton();
+      }
+
+      // ==========================================
+      // 5. 9-ZONE FULL-VIEWPORT DODGE (DETACHED TO document.body, NEVER OVERLAPS ROAST BUTTON)
+      // ==========================================
+      function rectsOverlap(r1, r2, pad) {
+        return !(
+          r1.right + pad < r2.left ||
+          r1.left - pad > r2.right ||
+          r1.bottom + pad < r2.top ||
+          r1.top - pad > r2.bottom
+        );
+      }
+
+      function evadePraiseButton(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+
+        playDodgeBeep();
+        hintText.textContent = hints[Math.floor(Math.random() * hints.length)];
+
+        // Measure current rectangle before detaching into fixed viewport coordinates
+        var currentRect = btnPraise.getBoundingClientRect();
+        var btnW = Math.min(currentRect.width || 260, window.innerWidth - 28);
+        var btnH = currentRect.height || 58;
+
+        // Detach button out of .card onto document.body so CSS transforms/filters never trap position: fixed
+        if (btnPraise.parentElement !== document.body) {
+          btnPraise.style.width = btnW + 'px';
+          btnPraise.style.left = currentRect.left + 'px';
+          btnPraise.style.top = currentRect.top + 'px';
+          btnPraise.classList.add('dodging');
+          document.body.appendChild(btnPraise);
+          void btnPraise.offsetWidth;
+        }
+
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var margin = 14;
+
+        var minX = margin;
+        var maxX = Math.max(minX, vw - btnW - margin);
+        var minY = margin;
+        var maxY = Math.max(minY, vh - btnH - margin);
+        var midX = Math.round((minX + maxX) / 2);
+        var midY = Math.round((minY + maxY) / 2);
+
+        // Slight random wobble around center zone so it shifts organically ("senter çala eýle-beýle")
+        var jitterX = Math.round((Math.random() - 0.5) * Math.min(90, (maxX - minX) * 0.45));
+        var jitterY = Math.round((Math.random() - 0.5) * Math.min(90, (maxY - minY) * 0.45));
+
+        // 9 distinct viewport zones:
+        // 0: top-left, 1: top-center, 2: top-right,
+        // 3: mid-left (çep gapyrga), 4: center (senter çala eýle-beýle), 5: mid-right (sag gapyrga),
+        // 6: bottom-left, 7: bottom-center, 8: bottom-right
+        var zones = [
+          { x: minX, y: minY },
+          { x: midX + Math.round((Math.random() - 0.5) * 40), y: minY },
+          { x: maxX, y: minY },
+          { x: minX, y: midY + Math.round((Math.random() - 0.5) * 60) },
+          { x: midX + jitterX, y: midY + jitterY },
+          { x: maxX, y: midY + Math.round((Math.random() - 0.5) * 60) },
+          { x: minX, y: maxY },
+          { x: midX + Math.round((Math.random() - 0.5) * 40), y: maxY },
+          { x: maxX, y: maxY }
+        ];
+
+        // Shuffle zone order excluding lastZoneIndex so it jumps to a fresh zone every time
+        var order = [];
+        for (var i = 0; i < zones.length; i++) {
+          if (i !== lastZoneIndex) {
+            order.push(i);
+          }
+        }
+        for (var s = order.length - 1; s > 0; s--) {
+          var r = Math.floor(Math.random() * (s + 1));
+          var tmp = order[s];
+          order[s] = order[r];
+          order[r] = tmp;
+        }
+
+        var roastRect = btnRoast.getBoundingClientRect();
+        var overlapPad = 18;
+        var chosenIdx = order[0];
+        var chosenX = minX;
+        var chosenY = minY;
+        var foundSafe = false;
+
+        for (var k = 0; k < order.length; k++) {
+          var zIdx = order[k];
+          var cx = Math.min(maxX, Math.max(minX, zones[zIdx].x));
+          var cy = Math.min(maxY, Math.max(minY, zones[zIdx].y));
+
+          var candidateRect = {
+            left: cx,
+            right: cx + btnW,
+            top: cy,
+            bottom: cy + btnH
+          };
+
+          if (!rectsOverlap(candidateRect, roastRect, overlapPad)) {
+            chosenIdx = zIdx;
+            chosenX = cx;
+            chosenY = cy;
+            foundSafe = true;
+            break;
+          }
+        }
+
+        // Fallback if screen is super tiny: pick top-most or bottom-most safe edge away from roast button
+        if (!foundSafe) {
+          chosenX = minX;
+          chosenY = (roastRect.top > vh / 2) ? minY : maxY;
+        }
+
+        lastZoneIndex = chosenIdx;
+        btnPraise.style.left = chosenX + 'px';
+        btnPraise.style.top = chosenY + 'px';
+      }
+
+      // Stationary Roasting Button Click
+      function onRoastSelected() {
+        var q = questions[currentIdx];
+        pickedAnswers.push({
+          question: q.question,
+          answer: q.roast
         });
 
-        // Audio Player Controls
-        const audio = document.getElementById('bgAudio');
-        const statusAudio = document.getElementById('statusAudio');
+        currentIdx++;
+        if (currentIdx < questions.length) {
+          renderQuestion(currentIdx);
+        } else {
+          resetPraiseButton();
+          revealFinalPrank();
+        }
+      }
 
-        function toggleAudio() {
-            if (audio.paused) {
-                audio.play();
-                statusAudio.textContent = 'RUNNING';
-            } else {
-                audio.pause();
-                statusAudio.textContent = 'STOPPED';
-            }
+      // ==========================================
+      // 6. FINAL PRANK REVEAL
+      // ==========================================
+      function spawnEmojis() {
+        var emojis = ['😂', '🤣', '🤡', '💀', '😹'];
+        for (var i = 0; i < 32; i++) {
+          var el = document.createElement('span');
+          el.className = 'floating-emoji';
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.left = Math.floor(Math.random() * 92) + 'vw';
+          el.style.animationDuration = (1.8 + Math.random() * 2) + 's';
+          el.style.animationDelay = (Math.random() * 0.5) + 's';
+          document.body.appendChild(el);
+          (function (node) {
+            setTimeout(function () {
+              if (node && node.parentNode) {
+                node.parentNode.removeChild(node);
+              }
+            }, 4200);
+          })(el);
+        }
+      }
+
+      function triggerVisualEffects() {
+        mainCard.classList.remove('shake');
+        document.body.classList.remove('prank-flash');
+        void mainCard.offsetWidth;
+        mainCard.classList.add('shake');
+        document.body.classList.add('prank-flash');
+        spawnEmojis();
+      }
+
+      function revealFinalPrank() {
+        showScreen(screenResult);
+        stepIndicator.textContent = "NETIJE 🤡";
+
+        summaryList.innerHTML = '';
+        for (var i = 0; i < pickedAnswers.length; i++) {
+          var item = document.createElement('div');
+          item.className = 'summary-item';
+          item.innerHTML =
+            '<span class="summary-q">' + (i + 1) + '. ' + pickedAnswers[i].question + '</span>' +
+            '<span class="summary-a">✔ ' + pickedAnswers[i].answer + '</span>';
+          summaryList.appendChild(item);
         }
 
-        // Real-time Clock
-        function updateClock() {
-            const now = new Date();
-            document.getElementById('liveClock').textContent = now.toTimeString().split(' ')[0];
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
+        startLaughAudio();
+        triggerVisualEffects();
+      }
 
-        // Contact Form
-        document.getElementById('contactForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const toast = document.getElementById('contactToast');
-            toast.classList.remove('d-none');
-            this.reset();
-            setTimeout(() => toast.classList.add('d-none'), 4000);
-        });
-    </script>
+      function startGame() {
+        unlockAllAudio();
+        stopLaughAudio();
+        currentIdx = 0;
+        pickedAnswers = [];
+        document.body.classList.remove('prank-flash');
+        showScreen(screenQuiz);
+        renderQuestion(0);
+      }
+
+      // ==========================================
+      // 7. EVENT LISTENERS
+      // ==========================================
+      document.getElementById('btn-start').addEventListener('click', startGame);
+      document.getElementById('btn-restart').addEventListener('click', startGame);
+      document.getElementById('btn-laugh-again').addEventListener('click', function () {
+        startLaughAudio();
+        triggerVisualEffects();
+      });
+      // Praising button evades across all 9 viewport zones
+      btnPraise.addEventListener('pointerenter', evadePraiseButton);
+      btnPraise.addEventListener('mouseover', evadePraiseButton);
+      btnPraise.addEventListener('touchstart', evadePraiseButton, { passive: false });
+      btnPraise.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+          evadePraiseButton(e);
+        }
+      });
+      btnPraise.addEventListener('click', evadePraiseButton);
+
+      // Roasting button remains static and registers answer
+      btnRoast.addEventListener('click', onRoastSelected);
+    })();
+  </script>
 </body>
 </html>
